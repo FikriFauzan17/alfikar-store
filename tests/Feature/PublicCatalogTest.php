@@ -285,7 +285,9 @@ it('searches by ISBN and clearly labels unit and wholesale prices', function () 
         ->assertSee('Harga grosir')
         ->assertSee('Rp100.000')
         ->assertSee('Berlaku mulai 5 buku.')
-        ->assertSee('Tanyakan buku via WhatsApp');
+        ->assertSee('Tanyakan buku via WhatsApp')
+        ->assertSee('target="_blank"', false)
+        ->assertSee('rel="noopener noreferrer"', false);
 });
 
 it('uses unique pagination metadata and list breadcrumbs for public articles', function () {

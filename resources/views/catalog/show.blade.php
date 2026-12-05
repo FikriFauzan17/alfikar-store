@@ -122,7 +122,7 @@
                     @if ($isPreview)
                         <p class="mt-5 border border-rule bg-ivory p-3 text-sm text-ink/70">Tindakan WhatsApp dinonaktifkan dalam pratinjau.</p>
                     @elseif ($whatsappAvailable)
-                        <form class="mt-5 flex flex-wrap items-end gap-3" method="GET" action="{{ route('products.whatsapp', ['product' => $product->slug]) }}">
+                        <form class="mt-5 flex flex-wrap items-end gap-3" method="GET" action="{{ route('products.whatsapp', ['product' => $product->slug]) }}" target="_blank" rel="noopener noreferrer">
                             <div>
                                 <label class="block text-sm font-medium" for="quantity">Jumlah</label>
                                 <input class="mt-1 w-28 border border-rule bg-white px-3 py-2" id="quantity" name="quantity" type="number" min="1" step="1" value="1" required>
