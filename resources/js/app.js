@@ -593,6 +593,93 @@ if (productGallery instanceof HTMLElement) {
 	}
 }
 
+const whatsappOrderForm = document.querySelector('[data-whatsapp-order]');
+
+if (whatsappOrderForm instanceof HTMLFormElement) {
+	const quantityInput = whatsappOrderForm.querySelector('input[name="quantity"]');
+
+	if (quantityInput instanceof HTMLInputElement) {
+		whatsappOrderForm.addEventListener('submit', () => {
+			const {
+				whatsappPhone,
+				whatsappTitle,
+				whatsappCode,
+				whatsappStock,
+				whatsappUnitPrice,
+				whatsappWholesalePrice,
+				whatsappWholesaleMinimum,
+				whatsappProductUrl,
+				whatsappTrackUrl,
+			} = whatsappOrderForm.dataset;
+			const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content');
+			const quantity = Number(quantityInput.value);
+			const stock = Number(whatsappStock);
+			const unitPrice = Number(whatsappUnitPrice);
+			const wholesalePrice = whatsappWholesalePrice ? Number(whatsappWholesalePrice) : null;
+			const wholesaleMinimum = whatsappWholesaleMinimum ? Number(whatsappWholesaleMinimum) : null;
+
+			if (
+				!whatsappPhone
+				|| !/^\d{8,15}$/u.test(whatsappPhone)
+				|| !whatsappTitle
+				|| !whatsappCode
+				|| !whatsappProductUrl
+				|| !whatsappTrackUrl
+				|| !csrfToken
+				|| !Number.isSafeInteger(quantity)
+				|| quantity < 1
+				|| !Number.isSafeInteger(stock)
+				|| !Number.isSafeInteger(unitPrice)
+			) {
+				return;
+			}
+
+			const wholesaleApplies = wholesalePrice !== null
+				&& wholesaleMinimum !== null
+				&& quantity >= wholesaleMinimum;
+			const pricePerBook = wholesaleApplies ? wholesalePrice : unitPrice;
+			const subtotal = pricePerBook * quantity;
+
+			if (!Number.isSafeInteger(subtotal)) {
+				return;
+			}
+
+			const formatPrice = (price) => new Intl.NumberFormat('id-ID').format(price);
+			const stockMessage = stock === 0
+				? 'Mohon informasikan apakah buku tersedia kembali.'
+				: quantity > stock
+					? 'Mohon konfirmasi ketersediaan stok untuk jumlah tersebut.'
+					: 'Mohon konfirmasi stok dan ongkir.';
+			const message = [
+				'Halo Toko Buku Alfikar, saya ingin memesan buku berikut:',
+				`Judul: ${whatsappTitle}`,
+				`Kode: ${whatsappCode}`,
+				`Jumlah: ${quantity}`,
+				`Harga satuan: Rp${formatPrice(pricePerBook)}`,
+				`Subtotal: Rp${formatPrice(subtotal)} (belum termasuk ongkir)`,
+				`URL: ${whatsappProductUrl}`,
+				stockMessage,
+			].join('\n');
+			const trackingData = new URLSearchParams({
+				_token: csrfToken,
+				quantity: String(quantity),
+			});
+
+			if (
+				typeof navigator.sendBeacon !== 'function'
+				|| !navigator.sendBeacon(whatsappTrackUrl, trackingData)
+			) {
+				return;
+			}
+
+			const whatsappUrl = new URL(`https://wa.me/${whatsappPhone}`);
+			whatsappUrl.searchParams.set('text', message);
+			whatsappOrderForm.action = whatsappUrl.toString();
+			quantityInput.removeAttribute('name');
+		});
+	}
+}
+
 const passwordToggle = document.querySelector('[data-password-toggle]');
 
 if (passwordToggle instanceof HTMLButtonElement) {

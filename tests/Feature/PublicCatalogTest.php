@@ -287,7 +287,10 @@ it('searches by ISBN and clearly labels unit and wholesale prices', function () 
         ->assertSee('Berlaku mulai 5 buku.')
         ->assertSee('Tanyakan buku via WhatsApp')
         ->assertSee('target="_blank"', false)
-        ->assertSee('rel="noopener noreferrer"', false);
+        ->assertSee('rel="noopener noreferrer"', false)
+        ->assertSee('data-whatsapp-order', false)
+        ->assertSee('data-whatsapp-phone="6281234567890"', false)
+        ->assertSee(route('products.whatsapp.track', ['product' => $product->slug]), false);
 });
 
 it('uses unique pagination metadata and list breadcrumbs for public articles', function () {

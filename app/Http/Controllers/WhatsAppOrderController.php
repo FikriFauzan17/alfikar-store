@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Services\ProductMetricRecorder;
 use App\Services\WhatsAppOrderBuilder;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Response;
 
 class WhatsAppOrderController extends Controller
 {
@@ -16,10 +17,7 @@ class WhatsAppOrderController extends Controller
         WhatsAppOrderBuilder $whatsapp,
         ProductMetricRecorder $metrics,
     ): RedirectResponse {
-        $product = Product::query()
-            ->published()
-            ->whereKey($product->getKey())
-            ->firstOrFail();
+        $product = $this->publishedProduct($product);
 
         abort_unless($whatsapp->isAvailable(), 404);
 
@@ -28,5 +26,28 @@ class WhatsAppOrderController extends Controller
         $metrics->recordOnce($product, 'whatsapp_click', $request->session()->getId());
 
         return redirect()->away($whatsappUrl);
+    }
+
+    public function track(
+        WhatsAppOrderRequest $request,
+        Product $product,
+        WhatsAppOrderBuilder $whatsapp,
+        ProductMetricRecorder $metrics,
+    ): Response {
+        $product = $this->publishedProduct($product);
+
+        abort_unless($whatsapp->isAvailable(), 404);
+
+        $metrics->recordOnce($product, 'whatsapp_click', $request->session()->getId());
+
+        return response()->noContent();
+    }
+
+    private function publishedProduct(Product $product): Product
+    {
+        return Product::query()
+            ->published()
+            ->whereKey($product->getKey())
+            ->firstOrFail();
     }
 }

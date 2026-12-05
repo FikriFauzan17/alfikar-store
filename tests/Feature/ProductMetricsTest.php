@@ -49,6 +49,25 @@ it('records product visits and valid WhatsApp redirects without changing stock',
     expect($product->fresh()->stock)->toBe(9);
 });
 
+it('records WhatsApp clicks from direct app links', function () {
+    $product = metricPublishedProduct();
+    SiteSetting::factory()->create([
+        'setting_key' => 'whatsapp_number',
+        'setting_value' => '+6281234567890',
+        'is_public' => true,
+    ]);
+
+    $this->post(route('products.whatsapp.track', ['product' => $product->slug]), [
+        'quantity' => 2,
+        '_token' => csrf_token(),
+    ])->assertNoContent();
+
+    $this->assertDatabaseHas('product_daily_metrics', [
+        'product_id' => $product->id,
+        'whatsapp_clicks' => 1,
+    ]);
+});
+
 it('does not count private product previews as public visits', function () {
     $product = metricPublishedProduct();
     $this->actingAs(User::factory()->create(['is_admin' => true]));

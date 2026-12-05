@@ -11,12 +11,17 @@ class WhatsAppOrderBuilder
 
     public function isAvailable(): bool
     {
-        return $this->settings->whatsappNumber() !== null;
+        return $this->phoneNumber() !== null;
+    }
+
+    public function phoneNumber(): ?string
+    {
+        return $this->settings->whatsappNumber();
     }
 
     public function url(Product $product, int $quantity, string $productUrl): string
     {
-        $number = $this->settings->whatsappNumber();
+        $number = $this->phoneNumber();
 
         if ($number === null) {
             throw new \LogicException('WhatsApp is not configured with a valid international number.');
@@ -44,15 +49,15 @@ class WhatsAppOrderBuilder
 
         $message = implode("\n", [
             'Halo Toko Buku Alfikar, saya ingin memesan buku berikut:',
-            'Judul: ' . $product->title,
-            'Kode: ' . $product->code,
-            'Jumlah: ' . $quantity,
-            'Harga satuan: Rp' . number_format($unitPrice, 0, ',', '.'),
-            'Subtotal: Rp' . number_format($subtotal, 0, ',', '.') . ' (belum termasuk ongkir)',
-            'URL: ' . $productUrl,
+            'Judul: '.$product->title,
+            'Kode: '.$product->code,
+            'Jumlah: '.$quantity,
+            'Harga satuan: Rp'.number_format($unitPrice, 0, ',', '.'),
+            'Subtotal: Rp'.number_format($subtotal, 0, ',', '.').' (belum termasuk ongkir)',
+            'URL: '.$productUrl,
             $stockMessage,
         ]);
 
-        return 'https://wa.me/' . $number . '?text=' . rawurlencode($message);
+        return 'https://wa.me/'.$number.'?text='.rawurlencode($message);
     }
 }

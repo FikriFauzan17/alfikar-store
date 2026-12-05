@@ -30,6 +30,9 @@ Route::get('/produk', [CatalogController::class, 'index'])
 Route::get('/produk/{product:slug}/whatsapp', [WhatsAppOrderController::class, 'redirect'])
     ->middleware('throttle:whatsapp-order')
     ->name('products.whatsapp');
+Route::post('/produk/{product:slug}/whatsapp/click', [WhatsAppOrderController::class, 'track'])
+    ->middleware('throttle:whatsapp-order')
+    ->name('products.whatsapp.track');
 Route::get('/produk/{product}', [CatalogController::class, 'show'])
     ->middleware('throttle:public-product')
     ->name('products.show');

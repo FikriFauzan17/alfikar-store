@@ -238,10 +238,13 @@ class CatalogController extends Controller
             ],
         ];
 
+        $whatsappNumber = $whatsapp->phoneNumber();
+
         return view('catalog.show', [
             'product' => $product,
             'relatedProducts' => $relatedProducts,
-            'whatsappAvailable' => $whatsapp->isAvailable(),
+            'whatsappAvailable' => $whatsappNumber !== null,
+            'whatsappNumber' => $whatsappNumber,
             'isPreview' => $isPreview,
             'bookStructuredData' => $bookStructuredData,
             'breadcrumbStructuredData' => $breadcrumbStructuredData,

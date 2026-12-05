@@ -122,7 +122,23 @@
                     @if ($isPreview)
                         <p class="mt-5 border border-rule bg-ivory p-3 text-sm text-ink/70">Tindakan WhatsApp dinonaktifkan dalam pratinjau.</p>
                     @elseif ($whatsappAvailable)
-                        <form class="mt-5 flex flex-wrap items-end gap-3" method="GET" action="{{ route('products.whatsapp', ['product' => $product->slug]) }}" target="_blank" rel="noopener noreferrer">
+                        <form
+                            class="mt-5 flex flex-wrap items-end gap-3"
+                            method="GET"
+                            action="{{ route('products.whatsapp', ['product' => $product->slug]) }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-whatsapp-order
+                            data-whatsapp-phone="{{ $whatsappNumber }}"
+                            data-whatsapp-title="{{ $product->title }}"
+                            data-whatsapp-code="{{ $product->code }}"
+                            data-whatsapp-stock="{{ $product->stock }}"
+                            data-whatsapp-unit-price="{{ $product->unit_price }}"
+                            data-whatsapp-wholesale-price="{{ $product->wholesale_price }}"
+                            data-whatsapp-wholesale-minimum="{{ $product->wholesale_minimum }}"
+                            data-whatsapp-product-url="{{ route('products.show', ['product' => $product->slug]) }}"
+                            data-whatsapp-track-url="{{ route('products.whatsapp.track', ['product' => $product->slug]) }}"
+                        >
                             <div>
                                 <label class="block text-sm font-medium" for="quantity">Jumlah</label>
                                 <input class="mt-1 w-28 border border-rule bg-white px-3 py-2" id="quantity" name="quantity" type="number" min="1" step="1" value="1" required>

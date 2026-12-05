@@ -3,6 +3,7 @@
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
         <meta name="description" content="@yield('meta_description', $siteSeo['seo_description'] ?? 'Profil dan katalog Toko Buku Alfikar.')">
         <meta name="theme-color" content="#FAF9F6">
         @if ($siteLogoUrl)
